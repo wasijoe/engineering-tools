@@ -7,7 +7,7 @@
 <style>
 :root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#192a3e;background:#eef2f6;line-height:1.5}*{box-sizing:border-box}body{margin:0}header{background:#15283d;color:#fff;border-bottom:4px solid #4fd3b5;padding:27px max(16px,calc((100% - 940px)/2))}header a{color:#b8eadf}h1{margin:6px 0 0;font-size:clamp(1.6rem,5vw,2.35rem)}main{width:min(100% - 28px,940px);margin:20px auto 40px;display:grid;gap:14px}.card{min-width:0;background:#fff;border:1px solid #d6e0ea;border-radius:14px;padding:18px}h2{font-size:1.12rem;margin:0 0 10px}p{margin:0}.row,.forces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row{align-items:center}.choices{display:grid;gap:12px}label{font-weight:650}select{display:block;width:100%;margin-top:4px;padding:9px 12px;font:inherit;color:inherit;background:#fff;border:1px solid #aebfd0;border-radius:8px}select:focus-visible,.scroll:focus-visible{outline:2px solid #056454;outline-offset:2px}figure{margin:0;text-align:center}figure img{display:block;width:100%;height:160px;object-fit:contain}figcaption,.note{color:#4d6075;font-size:.88rem}.forces{margin-top:16px}.force{background:#eef7f5;border:1px solid #d5e8e3;padding:10px;border-radius:9px}.force strong{display:block;font-size:clamp(1.3rem,5vw,1.9rem);color:#056454;font-variant-numeric:tabular-nums}.force small{display:block;color:#4d6075}.scroll{overflow:auto;margin-top:12px;border:1px solid #d6e0ea;border-radius:8px}.sheet{position:relative;width:1020px}.sheet img{width:100%;display:block}.focus{pointer-events:none;position:absolute;inset-block:0;background:#17a88a20;border:2px solid #056454}.note{margin-top:6px}@media(max-width:620px){.row{grid-template-columns:minmax(0,1fr)}.card{padding:14px}figure img{height:132px}}
 .params{width:100%;border-collapse:collapse;font-size:.92rem}.params th,.params td{padding:8px 10px;border-bottom:1px solid #e2e9ef;text-align:left}.params th{font-weight:600}.params td{text-align:right;font-variant-numeric:tabular-nums}.params .group th{background:#eef4f7;color:#283f54}.chart{width:100%;height:auto;display:block;margin-top:10px}.chart-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chart-actions h2{margin:0}.chart-actions button{font:inherit;color:#056454;background:#eef7f5;border:1px solid #b5dcd3;border-radius:8px;padding:6px 10px;cursor:pointer}.warning{color:#874900}.force.current{background:#edf4fc;border-color:#d2e1f3}.force.current strong{color:#204b7b;font-size:clamp(.95rem,3.4vw,1.25rem)}
-.spec-scroll{overflow:auto;margin-top:8px}.params{white-space:nowrap}.params thead th{background:#e2f2ed;text-align:right}.params thead th:first-child,.params th[scope="row"]{position:sticky;left:0;text-align:left;background:#fff;box-shadow:1px 0 #d6e0ea}.params .group th{position:sticky;left:0}.params td{min-width:120px}[hidden]{display:none!important}
+.spec-scroll{overflow:auto;margin-top:8px}.params{white-space:nowrap}.param-detail{display:block;color:#4d6075;font-size:.78rem;font-weight:500;white-space:normal}.params thead th{background:#e2f2ed;text-align:right}.params thead th:first-child,.params th[scope="row"]{position:sticky;left:0;text-align:left;background:#fff;box-shadow:1px 0 #d6e0ea}.params .group th{position:sticky;left:0}.params td{min-width:120px}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -117,7 +117,7 @@ const images = {"SFI50":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAZABkAAD/2wBD
 const byId = id => document.getElementById(id);
 const type = byId("type"), series = byId("series"), model = byId("model");
 const layout = [
-  ["性能", [["持續推力","continuousForce","N"],["峰值推力","peakForce","N"],["供電規格","supply"],["最大速度","speed"],["極限推力","ultimateForce","N"],["推力常數","forceConstant","N/Arms"],["馬達常數","motorConstant","N²/W"]]],
+  ["性能", [["持續推力","continuousForce","N",["Continuous Force","Coil@110°C","Fc"]],["峰值推力","peakForce","N"],["供電規格","supply"],["最大速度","speed"],["極限推力","ultimateForce","N"],["推力常數","forceConstant","N/Arms"],["馬達常數","motorConstant","N²/W"]]],
   ["電氣", [["持續電流","continuousCurrent"],["峰值電流","peakCurrent"],["極限電流","ultimateCurrent","Arms"],["反電動勢常數","emf","V/(m/s)"],["單相電阻","resistance","Ω"],["單相電感","inductance","mH"],["電氣時間常數","timeConstant","ms"],["最大持續功耗","loss","W"]]],
   ["熱性能", [["熱阻","thermal","°C/W"],["溫度感測器","sensor"]]],
   ["機械", [["動子重量（不含線材）","weight","kg"],["動子長度（不含線材）","length","mm"],["電機吸引力","attraction","N"],["磁節距","pitch","mm"],["電源線重量","cableMass","kg/m"]]]
@@ -142,13 +142,23 @@ function renderTable(name, spec, models, indexes) {
     header.scope = "rowgroup";
     header.textContent = title;
     heading.append(header);
-    for (const [label, key, unit] of entries) {
+    for (const [label, key, unit, catalogLabels] of entries) {
       const raw = spec[key];
       if (raw === undefined) continue;
       const row = group.insertRow();
       const name = document.createElement("th");
       name.scope = "row";
       name.textContent = label;
+      if (catalogLabels) {
+        const english = document.createElement("span");
+        english.className = "param-detail";
+        english.lang = "en";
+        english.textContent = catalogLabels[0];
+        const annotation = document.createElement("span");
+        annotation.className = "param-detail";
+        annotation.textContent = "備註 " + catalogLabels[1] + " · 符號 " + catalogLabels[2];
+        name.append(english, annotation);
+      }
       row.append(name);
       for (const index of indexes) {
         const value = Array.isArray(raw) ? raw[index] : raw;
