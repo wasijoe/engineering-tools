@@ -337,16 +337,24 @@ function showSeries() {
   byId("caption").textContent = name + " 系列型錄圖片";
   showModel();
 }
-function showType(prefix) {
+function showType(prefix, selectedSeries = "") {
   for (const button of typeButtons) button.setAttribute("aria-pressed", String(button.dataset.type === prefix));
   series.replaceChildren(new Option("", ""), ...Object.keys(catalog).filter(name => name.startsWith(prefix))
     .map(name => new Option(name + " 系列", name)));
+  series.value = selectedSeries;
   showSeries();
 }
 for (const button of typeButtons) button.addEventListener("click", () => {
   showType(button.getAttribute("aria-pressed") === "true" ? "" : button.dataset.type);
 });
-series.addEventListener("change", showSeries);
+series.addEventListener("change", () => {
+  const selectedSeries = series.value;
+  if (selectedSeries && typeButtons.every(button => button.getAttribute("aria-pressed") !== "true")) {
+    showType(selectedSeries.slice(0, 3), selectedSeries);
+    return;
+  }
+  showSeries();
+});
 model.addEventListener("change", showModel);
 showType("");
 </script>
