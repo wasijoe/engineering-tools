@@ -18,7 +18,7 @@
     <h2 id="selection">查詢型號</h2>
     <div class="row">
       <div class="choices">
-        <div class="type-field"><strong id="type-label">類型</strong><div class="type-buttons" role="group" aria-labelledby="type-label"><button type="button" data-type="SFI" aria-pressed="true">有鐵芯</button><button type="button" data-type="SFT" aria-pressed="false">無鐵芯</button></div></div>
+        <div class="type-field"><strong id="type-label">類型</strong><div class="type-buttons" role="group" aria-labelledby="type-label"><button type="button" data-type="SFI" aria-pressed="false">有鐵芯</button><button type="button" data-type="SFT" aria-pressed="false">無鐵芯</button></div></div>
         <label for="series">系列<select id="series"></select></label>
         <label for="model">型號<select id="model"></select></label>
       </div>
@@ -333,7 +333,7 @@ function showSeries() {
   const hasSeries = Boolean(name);
   for (const id of ["motor-photo", "current-note", "spec-panel"]) byId(id).hidden = !hasSeries;
   model.disabled = !hasSeries;
-  showCharts(hasSeries ? [name] : Object.keys(catalog));
+  showCharts(hasSeries ? [name] : [...series.options].slice(1).map(option => option.value));
   if (!hasSeries) {
     model.replaceChildren(new Option("", ""));
     byId("ratings").hidden = true;
@@ -357,7 +357,7 @@ for (const button of typeButtons) button.addEventListener("click", () => {
 });
 series.addEventListener("change", showSeries);
 model.addEventListener("change", showModel);
-showType("SFI");
+showType("");
 </script>
 </body>
 </html>
