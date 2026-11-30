@@ -353,7 +353,7 @@ function showType(prefix) {
   showSeries();
 }
 for (const button of typeButtons) button.addEventListener("click", () => {
-  if (button.getAttribute("aria-pressed") !== "true") showType(button.dataset.type);
+  showType(button.getAttribute("aria-pressed") === "true" ? "" : button.dataset.type);
 });
 series.addEventListener("change", showSeries);
 model.addEventListener("change", showModel);
