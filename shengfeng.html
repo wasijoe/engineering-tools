@@ -140,18 +140,42 @@ const englishLabels = {
   "pitch": "Magnet Pitch",
   "cableMass": "Cable Mass"
 };
+const catalogAnnotations = {
+  continuousForce: ["Coil@110°C", "Fc"],
+  peakForce: ["Magnet@25°C", "Fp"],
+  supply: ["—", "—"],
+  speed: [spec => spec.testVoltage, "Vmax"],
+  ultimateForce: ["Magnet@25°C", "Fu"],
+  forceConstant: ["Mount.Sfc.@20°C", "K"],
+  motorConstant: ["Coils@25°C", "S"],
+  continuousCurrent: ["Coil@110°C", "Ic"],
+  peakCurrent: ["Magnet@25°C", "Ip"],
+  ultimateCurrent: ["Magnet@25°C", "Iu"],
+  emf: ["Phase-Phase peak", "Bemf"],
+  resistance: ["Coil@25°C", "Rph"],
+  inductance: ["I<0.63 Ip", "Lph"],
+  timeConstant: ["Coil@25°C", "τe"],
+  loss: ["All coils", "Pc"],
+  thermal: ["Coils to mount.Sfc.", "Rth"],
+  sensor: [(_, series) => series.startsWith("SFT") ? "Temperature Cut-off" : "—", "—"],
+  weight: ["ex.cables", series => series === "SFI124" ? "—" : "W"],
+  length: ["ex.cables", "L"],
+  attraction: ["Rms@0A", "Fa"],
+  pitch: ["N-N", "τ"],
+  cableMass: ["—", "m"]
+};
 const layout = [
-  ["性能", [["持續推力","continuousForce","N",["Coil@110°C","Fc"]],["峰值推力","peakForce","N"],["供電規格","supply"],["最大速度","speed"],["極限推力","ultimateForce","N"],["推力常數","forceConstant","N/Arms"],["馬達常數","motorConstant","N²/W"]]],
+  ["性能", [["持續推力","continuousForce","N"],["峰值推力","peakForce","N"],["供電規格","supply"],["最大速度","speed"],["極限推力","ultimateForce","N"],["推力常數","forceConstant","N/Arms"],["馬達常數","motorConstant","N²/W"]]],
   ["電氣", [["持續電流","continuousCurrent"],["峰值電流","peakCurrent"],["極限電流","ultimateCurrent","Arms"],["反電動勢常數","emf","V/(m/s)"],["單相電阻","resistance","Ω"],["單相電感","inductance","mH"],["電氣時間常數","timeConstant","ms"],["最大持續功耗","loss","W"]]],
   ["熱性能", [["熱阻","thermal","°C/W"],["溫度感測器","sensor"]]],
   ["機械", [["動子重量（不含線材）","weight","kg"],["動子長度（不含線材）","length","mm"],["電機吸引力","attraction","N"],["磁節距","pitch","mm"],["電源線重量","cableMass","kg/m"]]]
 ];
 
-function renderTable(name, spec, models, indexes) {
+function renderTable(seriesName, spec, models, indexes) {
   const table = byId("params");
   table.replaceChildren();
   const columns = table.createTHead().insertRow();
-  for (const label of ["參數", ...indexes.map(index => name + "-" + models[index][0])]) {
+  for (const label of ["參數", ...indexes.map(index => seriesName + "-" + models[index][0])]) {
     const heading = document.createElement("th");
     heading.scope = "col";
     heading.textContent = label;
@@ -166,7 +190,7 @@ function renderTable(name, spec, models, indexes) {
     header.scope = "rowgroup";
     header.textContent = title;
     heading.append(header);
-    for (const [label, key, unit, catalogLabels] of entries) {
+    for (const [label, key, unit] of entries) {
       const raw = spec[key];
       if (raw === undefined) continue;
       const row = group.insertRow();
@@ -178,12 +202,12 @@ function renderTable(name, spec, models, indexes) {
       english.lang = "en";
       english.textContent = englishLabels[key];
       name.append(english);
-      if (catalogLabels) {
-        const annotation = document.createElement("span");
-        annotation.className = "param-detail";
-        annotation.textContent = "備註 " + catalogLabels[0] + " · 符號 " + catalogLabels[1];
-        name.append(annotation);
-      }
+      const [remark, symbol] = catalogAnnotations[key];
+      const annotation = document.createElement("span");
+      annotation.className = "param-detail";
+      annotation.textContent = "備註 " + (typeof remark === "function" ? remark(spec, seriesName) : remark) +
+        " · 符號 " + (typeof symbol === "function" ? symbol(seriesName) : symbol);
+      name.append(annotation);
       row.append(name);
       for (const index of indexes) {
         const value = Array.isArray(raw) ? raw[index] : raw;
@@ -251,7 +275,7 @@ function showModel() {
     " · 昇豐線性馬達模組型錄 p." + page;
   renderTable(name, {
     ...spec,
-    speed: "3 m/s（" + spec.testVoltage + "）",
+    speed: "3 m/s",
     continuousForce: models.map(row => row[1]),
     peakForce: models.map(row => row[2]),
     continuousCurrent: spec.continuousCurrent.map(formatCurrent),
