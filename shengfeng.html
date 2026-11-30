@@ -31,7 +31,6 @@
       <div class="force current">峰值電流<strong id="peak-current"></strong><small>磁鐵 25°C</small></div>
     </div>
     <p class="note" id="current-note" hidden>Arms 為型錄值。Apk 為正弦波峰值，換算方式為 Arms × √2。</p>
-    <p id="warning" class="note warning" hidden></p>
   </section>
   <section class="card" id="chart-panel" aria-labelledby="chart-title">
     <h2 id="chart-title">系列推力比較</h2>
@@ -96,14 +95,14 @@ const details = {
   },
   SFT59: {
     supply:"230 V AC RMS / 320 V DC", testVoltage:"60 V",
-    forceConstant:36.3, motorConstant:[24,47,71,95], peakCurrent:[29,5.8,8.7,11.6], continuousCurrent:[0.8,1.7,2.5,3.3],
+    forceConstant:36.3, motorConstant:[24,47,71,95], peakCurrent:[2.9,5.8,8.7,11.6], continuousCurrent:[0.8,1.7,2.5,3.3],
     emf:30, resistance:[18.55,9.29,6.19,4.65], inductance:[6.5,3.3,2.2,1.6], timeConstant:0.35, loss:[52,104,156,208],
     thermal:[1.79,0.9,0.59,0.44], sensor:"PTC 1 kΩ / NTC", weight:[0.082,0.16,0.24,0.32], length:[78,138,198,258], attraction:0, pitch:30, cableMass:0.08
   },
   SFT91: {
     supply:"380 V AC RMS / 560 V DC", testVoltage:"560 V",
     forceConstant:67.5, motorConstant:[96,191,287,382,478], peakCurrent:[3.7,7.4,11.1,14.8,18.5], continuousCurrent:[1.1,2.2,3.2,4.3,5.4],
-    emf:54.7, resistance:[15.9,7.96,5.53,3.98,3.32], inductance:[12.7,6.4,4.4,3.2,2.7], timeConstant:0.8, loss:[79,158,237,31.6,395],
+    emf:54.7, resistance:[15.9,7.96,5.53,3.98,3.32], inductance:[12.7,6.4,4.4,3.2,2.7], timeConstant:0.8, loss:[79,158,237,316,395],
     thermal:[1.2,0.6,0.4,0.3,0.24], sensor:"PTC 1 kΩ / NTC", weight:[0.53,0.46,0.68,0.9,1.12], length:[106,190,274,358,442], attraction:0, pitch:42, cableMass:0.09
   },
   SFT109: {
@@ -284,9 +283,6 @@ function showModel() {
   }, models, indexes);
   byId("ratings").hidden = index < 0;
   if (index < 0) {
-    const notes = { SFT59:"SFT59-3 峰值電流 29 Arms", SFT91:"SFT91-12 最大持續功耗 31.6 W" };
-    byId("warning").textContent = notes[name] ? "型錄標示 " + notes[name] + "，請向廠商確認。" : "";
-    byId("warning").hidden = !notes[name];
     return;
   }
   const [suffix, continuous, peak] = models[index];
@@ -295,12 +291,6 @@ function showModel() {
   byId("peak").textContent = peak.toLocaleString("en-US") + " N";
   byId("continuous-current").textContent = formatCurrent(spec.continuousCurrent[index]);
   byId("peak-current").textContent = formatCurrent(spec.peakCurrent[index]);
-  const warning = {
-    "SFT59-3": "型錄標示本型號的峰值電流為 29 Arms，與同系列數值差異較大，請向廠商確認。",
-    "SFT91-12": "型錄標示本型號的最大持續功耗為 31.6 W，與同系列數值差異較大，請向廠商確認。"
-  }[fullModel];
-  byId("warning").textContent = warning ?? "";
-  byId("warning").hidden = !warning;
 }
 
 function showCharts(names) {
@@ -337,7 +327,6 @@ function showSeries() {
   if (!hasSeries) {
     model.replaceChildren(new Option("", ""));
     byId("ratings").hidden = true;
-    byId("warning").hidden = true;
     return;
   }
   model.replaceChildren(new Option("", ""), ...catalog[name].models.map(([suffix]) => new Option(name + "-" + suffix)));
