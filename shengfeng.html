@@ -282,6 +282,7 @@ function showModel() {
     peakCurrent: spec.peakCurrent.map(formatCurrent)
   }, models, indexes);
   byId("ratings").hidden = index < 0;
+  byId("current-note").hidden = index < 0;
   if (index < 0) {
     return;
   }
@@ -321,12 +322,13 @@ function showCharts(names) {
 function showSeries() {
   const name = series.value;
   const hasSeries = Boolean(name);
-  for (const id of ["motor-photo", "current-note", "spec-panel"]) byId(id).hidden = !hasSeries;
+  for (const id of ["motor-photo", "spec-panel"]) byId(id).hidden = !hasSeries;
   model.disabled = !hasSeries;
   showCharts(hasSeries ? [name] : [...series.options].slice(1).map(option => option.value));
   if (!hasSeries) {
     model.replaceChildren(new Option("", ""));
     byId("ratings").hidden = true;
+    byId("current-note").hidden = true;
     return;
   }
   model.replaceChildren(new Option("", ""), ...catalog[name].models.map(([suffix]) => new Option(name + "-" + suffix)));
